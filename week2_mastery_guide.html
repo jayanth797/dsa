@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 2 — Strings + Hashing + OOP</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0c10;--surface:#111419;--border:#1e2530;--accent:#00e5a0;--accent2:#f7c948;--accent4:#7eb8f7;--text:#e2e8f0;--muted:#64748b;--code:#0d1117;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,229,160,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,160,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px;position:relative;z-index:1;}
+header{text-align:center;padding:48px 20px 24px;position:relative;z-index:1;}
+.badge{display:inline-block;background:rgba(0,229,160,0.1);border:1px solid rgba(0,229,160,0.3);color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;padding:5px 16px;border-radius:3px;margin-bottom:16px;}
+h1{font-size:clamp(1.8rem,5vw,3rem);font-weight:800;line-height:1.1;letter-spacing:-1px;margin-bottom:10px;}
+h1 span{color:var(--accent);}
+.sub{color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:12px;}
+.rule{background:rgba(247,201,72,0.06);border:1px solid rgba(247,201,72,0.25);border-radius:8px;padding:12px 20px;margin:16px auto 0;max-width:580px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent2);text-align:center;}
+.prog{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 20px;margin:24px 0 20px;display:flex;align-items:center;gap:14px;position:relative;z-index:1;}
+.pl{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);white-space:nowrap;}
+.pt{flex:1;height:5px;background:var(--border);border-radius:99px;overflow:hidden;}
+.pf{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent4));border-radius:99px;transition:width .5s;}
+.pp{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent);white-space:nowrap;}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:24px;position:relative;z-index:1;}
+.tab{background:var(--surface);border:1px solid var(--border);color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;padding:9px 18px;border-radius:6px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.tab:hover{border-color:var(--accent);color:var(--accent);}
+.tab.on{background:rgba(0,229,160,0.1);border-color:var(--accent);color:var(--accent);box-shadow:0 0 18px rgba(0,229,160,0.12);}
+.panel{display:none;}
+.panel.on{display:block;animation:fi .3s ease;}
+@keyframes fi{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.dh{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+.dn{font-size:42px;font-weight:800;color:var(--accent);line-height:1;font-family:'JetBrains Mono',monospace;opacity:.25;}
+.dt{font-size:18px;font-weight:800;}
+.ds{color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:11px;margin-top:4px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:18px;}
+.card.lc{border-color:rgba(247,201,72,0.35);}
+.ch{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border);cursor:pointer;user-select:none;}
+.ch:hover{background:rgba(255,255,255,0.02);}
+.ico{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.d{background:rgba(255,107,107,0.15);}
+.py{background:rgba(126,184,247,0.15);}
+.pr{background:rgba(0,229,160,0.15);}
+.le{background:rgba(247,201,72,0.15);}
+.cl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+.cl.lc{color:var(--accent2);}
+.ct{font-size:14px;font-weight:700;margin-top:2px;}
+.arr{margin-left:auto;color:var(--muted);font-size:16px;transition:transform .2s;flex-shrink:0;}
+.bd{padding:20px;display:none;}
+.sec{margin-bottom:20px;}
+.st{font-size:13px;font-weight:700;color:var(--accent2);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.st::before{content:'▸';color:var(--accent);}
+.sx{font-family:'JetBrains Mono',monospace;font-size:12px;color:#94a3b8;line-height:1.75;margin-bottom:8px;}
+.cb{background:var(--code);border:1px solid #1e2530;border-radius:8px;overflow:hidden;margin:10px 0;}
+.ct2{display:flex;align-items:center;justify-content:space-between;padding:7px 13px;background:rgba(255,255,255,0.025);border-bottom:1px solid #1e2530;}
+.lg{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);letter-spacing:1px;text-transform:uppercase;}
+.cp{background:none;border:1px solid var(--border);color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 10px;border-radius:4px;cursor:pointer;transition:all .2s;}
+.cp:hover{border-color:var(--accent);color:var(--accent);}
+pre{padding:15px;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.8;overflow-x:auto;color:#cdd9e5;white-space:pre;}
+.k{color:#f78c6c;}.f{color:#82aaff;}.s{color:#c3e88d;}.c{color:#546e7a;font-style:italic;}.n{color:#f78c6c;}.o{color:#89ddff;}
+.hl{background:rgba(247,201,72,0.06);border-left:3px solid var(--accent2);padding:11px 15px;border-radius:0 6px 6px 0;margin:10px 0;font-family:'JetBrains Mono',monospace;font-size:12px;color:#b8a96a;line-height:1.65;}
+.hl strong{color:var(--accent2);}.hl a{color:var(--accent2);}
+.qt{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin:16px 0 8px;}
+.qi{background:rgba(0,229,160,0.04);border:1px solid rgba(0,229,160,0.15);border-radius:8px;padding:12px 15px;margin-bottom:8px;cursor:pointer;transition:border-color .2s;}
+.qi:hover{border-color:rgba(0,229,160,0.4);}
+.qq{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text);}
+.qq strong{color:var(--accent2);}
+.qh{font-size:10px;color:var(--muted);margin-top:4px;font-family:'JetBrains Mono',monospace;}
+.qa{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent);display:none;margin-top:8px;padding-top:8px;border-top:1px solid rgba(0,229,160,0.15);line-height:1.6;}
+.qa.on{display:block;}
+.easy{font-size:10px;color:var(--accent);font-family:'JetBrains Mono',monospace;background:rgba(0,229,160,0.1);padding:2px 8px;border-radius:4px;margin-left:6px;vertical-align:middle;}
+.medium{font-size:10px;color:var(--accent2);font-family:'JetBrains Mono',monospace;background:rgba(247,201,72,0.1);padding:2px 8px;border-radius:4px;margin-left:6px;vertical-align:middle;}
+.chk{list-style:none;}
+.chk li{font-family:'JetBrains Mono',monospace;font-size:12px;color:#94a3b8;padding:6px 0;display:flex;align-items:flex-start;gap:8px;border-bottom:1px solid rgba(255,255,255,0.04);}
+.chk li::before{content:'○';color:var(--accent);flex-shrink:0;}
+footer{text-align:center;padding:36px 20px;color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:11px;border-top:1px solid var(--border);margin-top:50px;position:relative;z-index:1;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">// week 2 — strings + hashing</div>
+  <h1>Dictionaries + OOP<br><span>+ Hash Patterns</span></h1>
+  <p class="sub">45 min DSA &nbsp;·&nbsp; 30 min Python &nbsp;·&nbsp; 45 min Project &nbsp;·&nbsp; 1 LeetCode &nbsp;·&nbsp; Daily</p>
+  <div class="rule">⚡ Master Two Sum pattern → build Todo CLI with persistence → unlock Medium problems</div>
+</header>
+
+<div class="wrap">
+  <div class="prog">
+    <span class="pl">WEEK PROGRESS</span>
+    <div class="pt"><div class="pf" id="pf" style="width:14%"></div></div>
+    <span class="pp" id="pp">Day 8 / 14</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" onclick="show(8)">Day 8</button>
+    <button class="tab" onclick="show(9)">Day 9</button>
+    <button class="tab" onclick="show(10)">Day 10</button>
+    <button class="tab" onclick="show(11)">Day 11</button>
+    <button class="tab" onclick="show(12)">Day 12</button>
+    <button class="tab" onclick="show(13)">Day 13</button>
+    <button class="tab" onclick="show(14)">Day 14</button>
+  </div>
+
+  <!-- Day 8 -->
+  <div class="panel on" id="p8">
+    <div class="dh"><div class="dn">8</div><div><div class="dt">String Basics + Two Pointer</div><div class="ds">Monday — Reverse strings, palindrome checks</div></div></div>
+
+    <div class="card">
+      <div class="ch" onclick="tog(this)"><div class="ico d">📊</div><div><div class="cl">DSA Concept</div><div class="ct">Reverse String — Two Pointer Technique</div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="sec"><div class="st">The Pattern</div>
+        <div class="sx">Two pointers: one at start, one at end. Swap, move inward. O(n) time, O(1) space.</div>
+        <div class="cb"><div class="ct2"><span class="lg">python</span><button class="cp" onclick="doCopy(this)">copy</button></div>
+<pre><span class="k">def</span> <span class="f">reverse_string</span>(s):
+    left, right = <span class="n">0</span>, <span class="f">len</span>(s) - <span class="n">1</span>
+    s = <span class="f">list</span>(s)  <span class="c"># strings are immutable</span>
+    <span class="k">while</span> left &lt; right:
+        s[left], s[right] = s[right], s[left]
+        left += <span class="n">1</span>
+        right -= <span class="n">1</span>
+    <span class="k">return</span> <span class="s">''</span>.join(s)
+
+<span class="f">print</span>(reverse_string(<span class="s">"hello"</span>))  <span class="c"># olleh</span></pre></div>
+        <div class="hl"><strong>Key insight:</strong> Two pointer pattern works on any linear structure. Start/end converging = O(n/2) = O(n). No extra space needed.</div>
+        </div>
+        <div class="qt">// Self-Test Q&A</div>
+        <div class="qi" onclick="flip(this)"><div class="qq">Q: Why convert to list first?</div><div class="qh">tap to reveal</div><div class="qa">A: Strings in Python are immutable. s[0]='x' throws error. Must convert to list, modify, then join back.</div></div>
+        <div class="qi" onclick="flip(this)"><div class="qq">Q: Time/space complexity?</div><div class="qh">tap to reveal</div><div class="qa">A: Time O(n) — n/2 swaps. Space O(n) — list copy (but swap itself is O(1)).</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch" onclick="tog(this)"><div class="ico d">📊</div><div><div class="cl">DSA Concept</div><div class="ct">Check Palindrome — With/Without Spaces</div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="sec"><div class="st">Basic Palindrome</div>
+        <div class="cb"><div class="ct2"><span class="lg">python</span><button class="cp" onclick="doCopy(this)">copy</button></div>
+<pre><span class="k">def</span> <span class="f">is_palindrome</span>(s):
+    <span class="k">return</span> s == s[::<span class="o">-</span><span class="n">1</span>]
+
+<span class="f">print</span>(is_palindrome(<span class="s">"racecar"</span>))  <span class="c"># True</span>
+<span class="f">print</span>(is_palindrome(<span class="s">"hello"</span>))     <span class="c"># False</span></pre></div>
+        </div>
+        <div class="sec"><div class="st">Advanced — Ignore Spaces/Punctuation</div>
+        <div class="cb"><div class="ct2"><span class="lg">python</span><button class="cp" onclick="doCopy(this)">copy</button></div>
+<pre><span class="k">def</span> <span class="f">is_palindrome_clean</span>(s):
+    clean = <span class="s">''</span>.join(c.lower() <span class="k">for</span> c <span class="o">in</span> s <span class="k">if</span> c.isalnum())
+    <span class="k">return</span> clean == clean[::<span class="o">-</span><span class="n">1</span>]
+
+<span class="f">print</span>(is_palindrome_clean(<span class="s">"A man, a plan, a canal: Panama"</span>))  <span class="c"># True</span></pre></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch" onclick="tog(this)"><div class="ico py">🐍</div><div><div class="cl">Python Learning</div><div class="ct">Dictionaries — Create, Read, Update, Delete</div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="cb"><div class="ct2"><span class="lg">python</span><button class="cp" onclick="doCopy(this)">copy</button></div>
+<pre><span class="c"># Create</span>
+user = {<span class="s">"name"</span>: <span class="s">"Jay"</span>, <span class="s">"age"</span>: <span class="n">21</span>, <span class="s">"city"</span>: <span class="s">"Bengaluru"</span>}
+
+<span class="c"># Read</span>
+<span class="f">print</span>(user[<span class="s">"name"</span>])      <span class="c"># Jay</span>
+<span class="f">print</span>(user.get(<span class="s">"age"</span>))  <span class="c"># 21</span>
+<span class="f">print</span>(user.get(<span class="s">"job"</span>, <span class="s">"Student"</span>))  <span class="c"># Student (default)</span>
+
+<span class="c"># Update</span>
+user[<span class="s">"age"</span>] = <span class="n">22</span>
+user[<span class="s">"job"</span>] = <span class="s">"Intern"</span>
+
+<span class="c"># Delete</span>
+<span class="k">del</span> user[<span class="s">"city"</span>]
+
+<span class="c"># Iterate</span>
+<span class="k">for</span> key, val <span class="o">in</span> user.items():
+    <span class="f">print</span>(<span class="s">f"{key}: {val}"</span>)</pre></div>
+        <div class="hl"><strong>Safe access pattern:</strong> Always use <code>dict.get(key, default)</code> instead of <code>dict[key]</code> when key might not exist. Prevents KeyError crashes.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch" onclick="tog(this)"><div class="ico pr">🛠️</div><div><div class="cl">Project Start</div><div class="ct">Todo CLI — Basic Structure + Add Tasks</div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="cb"><div class="ct2"><span class="lg">python — todo.py</span><button class="cp" onclick="doCopy(this)">copy</button></div>
+<pre>todos = []
+
+<span class="k">def</span> <span class="f">add_task</span>(task):
+    todos.append({
+        <span class="s">"task"</span>: task.strip(),
+        <span class="s">"status"</span>: <span class="s">"incomplete"</span>,
+        <span class="s">"priority"</span>: <span class="s">"medium"</span>
+    })
+    <span class="f">print</span>(<span class="s">f"✓ Added: {task}"</span>)
+
+<span class="k">while</span> <span class="k">True</span>:
+    <span class="f">print</span>(<span class="s">"\n1. Add task  2. Exit"</span>)
+    choice = <span class="f">input</span>(<span class="s">"→ "</span>)
+    
+    <span class="k">if</span> choice == <span class="s">"1"</span>:
+        task = <span class="f">input</span>(<span class="s">"Task: "</span>)
+        add_task(task)
+    <span class="k">elif</span> choice == <span class="s">"2"</span>:
+        <span class="f">print</span>(<span class="s">"Bye!"</span>)
+        <span class="k">break</span></pre></div>
+      </div>
+    </div>
+
+    <div class="card lc">
+      <div class="ch" onclick="tog(this)"><div class="ico le">🟨</div><div><div class="cl lc">LeetCode</div><div class="ct">#125 — Valid Palindrome <span class="easy">Easy</span></div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="hl"><strong>Problem:</strong> Check if string is palindrome ignoring spaces, punctuation, case.<br><strong>Input:</strong> "A man, a plan, a canal: Panama" → <strong>True</strong><br><strong>Link:</strong> <a href="https://leetcode.com/problems/valid-palindrome/" target="_blank">leetcode.com/problems/valid-palindrome</a></div>
+        <div class="qt">// Try it first</div>
+        <div class="qi" onclick="flip(this)"><div class="qq">💡 Hint</div><div class="qh">tap to reveal</div><div class="qa">Clean the string first: keep only alphanumeric, lowercase. Then compare with reversed.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day 9 -->
+  <div class="panel" id="p9">
+    <div class="dh"><div class="dn">9</div><div><div class="dt">Anagrams + Frequency Maps</div><div class="ds">Tuesday — Dictionary counting patterns</div></div></div>
+
+    <div class="card">
+      <div class="ch" onclick="tog(this)"><div class="ico d">📊</div><div><div class="cl">DSA Concept</div><div class="ct">Check Anagrams — Three Methods</div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="sec"><div class="st">Method 1: Sorted Strings</div>
+        <div class="cb"><div class="ct2"><span class="lg">python</span><button class="cp" onclick="doCopy(this)">copy</button></div>
+<pre><span class="k">def</span> <span class="f">is_anagram</span>(s1, s2):
+    <span class="k">return</span> <span class="f">sorted</span>(s1) == <span class="f">sorted</span>(s2)
+
+<span class="f">print</span>(is_anagram(<span class="s">"listen"</span>, <span class="s">"silent"</span>))  <span class="c"># True</span></pre></div>
+        </div>
+        <div class="sec"><div class="st">Method 2: Frequency Map (Better)</div>
+        <div class="cb"><div class="ct2"><span class="lg">python</span><button class="cp" onclick="doCopy(this)">copy</button></div>
+<pre><span class="k">def</span> <span class="f">is_anagram</span>(s1, s2):
+    <span class="k">if</span> <span class="f">len</span>(s1) != <span class="f">len</span>(s2): <span class="k">return</span> <span class="k">False</span>
+    
+    freq = {}
+    <span class="k">for</span> c <span class="o">in</span> s1:
+        freq[c] = freq.get(c, <span class="n">0</span>) + <span class="n">1</span>
+    
+    <span class="k">for</span> c <span class="o">in</span> s2:
+        <span class="k">if</span> c <span class="o">not</span> <span class="o">in</span> freq <span class="o">or</span> freq[c] == <span class="n">0</span>:
+            <span class="k">return</span> <span class="k">False</span>
+        freq[c] -= <span class="n">1</span>
+    
+    <span class="k">return</span> <span class="k">True</span></pre></div>
+        <div class="hl"><strong>Why better?</strong> Sorted = O(n log n). Frequency map = O(n). Always prefer frequency counting for character problems.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch" onclick="tog(this)"><div class="ico py">🐍</div><div><div class="cl">Python Learning</div><div class="ct">String Methods — split, join, strip</div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="cb"><div class="ct2"><span class="lg">python</span><button class="cp" onclick="doCopy(this)">copy</button></div>
+<pre><span class="c"># split — string to list</span>
+text = <span class="s">"hello world python"</span>
+words = text.split()  <span class="c"># ['hello', 'world', 'python']</span>
+
+<span class="c"># join — list to string</span>
+joined = <span class="s">" | "</span>.join(words)  <span class="c"># "hello | world | python"</span>
+
+<span class="c"># strip — remove whitespace</span>
+messy = <span class="s">"  hello  "</span>
+clean = messy.strip()  <span class="c"># "hello"</span>
+
+<span class="c"># replace</span>
+text = <span class="s">"hello world"</span>
+new = text.replace(<span class="s">"world"</span>, <span class="s">"python"</span>)  <span class="c"># "hello python"</span></pre></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch" onclick="tog(this)"><div class="ico pr">🛠️</div><div><div class="cl">Project Update</div><div class="ct">Todo CLI — View Tasks Function</div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="cb"><div class="ct2"><span class="lg">python</span><button class="cp" onclick="doCopy(this)">copy</button></div>
+<pre><span class="k">def</span> <span class="f">view_tasks</span>():
+    <span class="k">if</span> <span class="o">not</span> todos:
+        <span class="f">print</span>(<span class="s">"No tasks yet!"</span>)
+        <span class="k">return</span>
+    
+    <span class="f">print</span>(<span class="s">"\n=== YOUR TASKS ==="</span>)
+    <span class="k">for</span> i, task <span class="o">in</span> <span class="f">enumerate</span>(todos, <span class="n">1</span>):
+        status = <span class="s">"✓"</span> <span class="k">if</span> task[<span class="s">"status"</span>] == <span class="s">"complete"</span> <span class="k">else</span> <span class="s">"○"</span>
+        <span class="f">print</span>(<span class="s">f"{i:2}. [{status}] {task['task']}"</span>)
+
+<span class="c"># Add to menu</span>
+<span class="f">print</span>(<span class="s">"\n1. Add  2. View  3. Exit"</span>)</pre></div>
+      </div>
+    </div>
+
+    <div class="card lc">
+      <div class="ch" onclick="tog(this)"><div class="ico le">🟨</div><div><div class="cl lc">LeetCode</div><div class="ct">#242 — Valid Anagram <span class="easy">Easy</span></div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="hl"><strong>Problem:</strong> Check if two strings are anagrams.<br><strong>Input:</strong> s="anagram", t="nagaram" → <strong>True</strong><br><strong>Link:</strong> <a href="https://leetcode.com/problems/valid-anagram/" target="_blank">leetcode.com/problems/valid-anagram</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day 10 -->
+  <div class="panel" id="p10">
+    <div class="dh"><div class="dn">10</div><div><div class="dt">Hashing + Sets</div><div class="ds">Wednesday — Find duplicates, set operations</div></div></div>
+
+    <div class="card">
+      <div class="ch" onclick="tog(this)"><div class="ico d">📊</div><div><div class="cl">DSA Concept</div><div class="ct">Find Duplicates Using Set</div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="cb"><div class="ct2"><span class="lg">python</span><button class="cp" onclick="doCopy(this)">copy</button></div>
+<pre><span class="k">def</span> <span class="f">has_duplicates</span>(nums):
+    seen = <span class="f">set</span>()
+    <span class="k">for</span> num <span class="o">in</span> nums:
+        <span class="k">if</span> num <span class="o">in</span> seen:
+            <span class="k">return</span> <span class="k">True</span>
+        seen.add(num)
+    <span class="k">return</span> <span class="k">False</span>
+
+<span class="c"># One-liner</span>
+<span class="k">def</span> <span class="f">has_duplicates</span>(nums):
+    <span class="k">return</span> <span class="f">len</span>(nums) != <span class="f">len</span>(<span class="f">set</span>(nums))</pre></div>
+        <div class="hl"><strong>Set lookup:</strong> O(1) average case. Perfect for membership checking. List lookup = O(n), set lookup = O(1).</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch" onclick="tog(this)"><div class="ico py">🐍</div><div><div class="cl">Python Learning</div><div class="ct">Sets — add, remove, union, intersection</div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="cb"><div class="ct2"><span class="lg">python</span><button class="cp" onclick="doCopy(this)">copy</button></div>
+<pre><span class="c"># Create</span>
+s1 = {<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>}
+s2 = {<span class="n">3</span>, <span class="n">4</span>, <span class="n">5</span>}
+
+<span class="c"># Add/Remove</span>
+s1.add(<span class="n">4</span>)      <span class="c"># {1, 2, 3, 4}</span>
+s1.remove(<span class="n">2</span>)   <span class="c"># {1, 3, 4}</span>
+
+<span class="c"># Union (combine)</span>
+u = s1 | s2    <span class="c"># {1, 3, 4, 5}</span>
+
+<span class="c"># Intersection (common)</span>
+i = s1 &amp; s2    <span class="c"># {3, 4}</span>
+
+<span class="c"># Difference</span>
+d = s1 - s2    <span class="c"># {1}</span></pre></div>
+        <div class="hl"><strong>When to use:</strong> Lists = order matters, duplicates OK. Sets = order doesn't matter, no duplicates, fast lookup.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch" onclick="tog(this)"><div class="ico pr">🛠️</div><div><div class="cl">Project Update</div><div class="ct">Todo CLI — Delete Tasks + Error Handling</div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="cb"><div class="ct2"><span class="lg">python</span><button class="cp" onclick="doCopy(this)">copy</button></div>
+<pre><span class="k">def</span> <span class="f">delete_task</span>(index):
+    <span class="k">try</span>:
+        removed = todos.pop(index - <span class="n">1</span>)
+        <span class="f">print</span>(<span class="s">f"✓ Deleted: {removed['task']}"</span>)
+    <span class="k">except</span> IndexError:
+        <span class="f">print</span>(<span class="s">"❌ Invalid task number!"</span>)
+
+<span class="c"># In menu</span>
+<span class="k">elif</span> choice == <span class="s">"3"</span>:
+    view_tasks()
+    num = <span class="f">int</span>(<span class="f">input</span>(<span class="s">"Delete task #: "</span>))
+    delete_task(num)</pre></div>
+      </div>
+    </div>
+
+    <div class="card lc">
+      <div class="ch" onclick="tog(this)"><div class="ico le">🟨</div><div><div class="cl lc">LeetCode</div><div class="ct">#217 — Contains Duplicate <span class="easy">Easy</span></div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="hl"><strong>Problem:</strong> Check if array has duplicates.<br><strong>Input:</strong> [1,2,3,1] → <strong>True</strong><br><strong>Link:</strong> <a href="https://leetcode.com/problems/contains-duplicate/" target="_blank">leetcode.com/problems/contains-duplicate</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day 11 -->
+  <div class="panel" id="p11">
+    <div class="dh"><div class="dn">11</div><div><div class="dt">Two Sum Pattern 🔥</div><div class="ds">Thursday — The most asked interview question</div></div></div>
+
+    <div class="card">
+      <div class="ch" onclick="tog(this)"><div class="ico d">📊</div><div><div class="cl">DSA Concept</div><div class="ct">Two Sum — O(n) Hash Map Solution</div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="sec"><div class="st">Brute Force (Wrong)</div>
+        <div class="cb"><div class="ct2"><span class="lg">python</span><button class="cp" onclick="doCopy(this)">copy</button></div>
+<pre><span class="k">def</span> <span class="f">two_sum_slow</span>(nums, target):
+    <span class="k">for</span> i <span class="o">in</span> <span class="f">range</span>(<span class="f">len</span>(nums)):
+        <span class="k">for</span> j <span class="o">in</span> <span class="f">range</span>(i+<span class="n">1</span>, <span class="f">len</span>(nums)):
+            <span class="k">if</span> nums[i] + nums[j] == target:
+                <span class="k">return</span> [i, j]
+    <span class="k">return</span> []
+
+<span class="c"># O(n²) — nested loops = BAD</span></pre></div>
+        </div>
+        <div class="sec"><div class="st">Hash Map (Correct) 🔥</div>
+        <div class="cb"><div class="ct2"><span class="lg">python</span><button class="cp" onclick="doCopy(this)">copy</button></div>
+<pre><span class="k">def</span> <span class="f">two_sum</span>(nums, target):
+    seen = {}  <span class="c"># num → index</span>
+    
+    <span class="k">for</span> i, num <span class="o">in</span> <span class="f">enumerate</span>(nums):
+        complement = target - num
+        
+        <span class="k">if</span> complement <span class="o">in</span> seen:
+            <span class="k">return</span> [seen[complement], i]
+        
+        seen[num] = i
+    
+    <span class="k">return</span> []
+
+<span class="f">print</span>(two_sum([<span class="n">2</span>,<span class="n">7</span>,<span class="n">11</span>,<span class="n">15</span>], <span class="n">9</span>))  <span class="c"># [0, 1]</span></pre></div>
+        <div class="hl"><strong>Why O(n)?</strong> One loop × O(1) hash lookup = O(n). This pattern appears everywhere: pair problems → think hash map first.</div>
+        </div>
+        <div class="qt">// Self-Test Q&A</div>
+        <div class="qi" onclick="flip(this)"><div class="qq">Q: Walk through [2,7,11,15], target=9</div><div class="qh">tap to reveal</div><div class="qa">A: i=0, num=2, complement=7, seen={}. 7 not in seen. Add 2→0. i=1, num=7, complement=2. 2 IS in seen! Return [0,1].</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch" onclick="tog(this)"><div class="ico py">🐍</div><div><div class="cl">Python Learning</div><div class="ct">Classes — __init__, self, methods</div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="cb"><div class="ct2"><span class="lg">python</span><button class="cp" onclick="doCopy(this)">copy</button></div>
+<pre><span class="k">class</span> <span class="f">Task</span>:
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="o">self</span>, name, priority=<span class="s">"medium"</span>):
+        <span class="o">self</span>.name = name
+        <span class="o">self</span>.priority = priority
+        <span class="o">self</span>.done = <span class="k">False</span>
+    
+    <span class="k">def</span> <span class="f">complete</span>(<span class="o">self</span>):
+        <span class="o">self</span>.done = <span class="k">True</span>
+    
+    <span class="k">def</span> <span class="f">__str__</span>(<span class="o">self</span>):
+        status = <span class="s">"✓"</span> <span class="k">if</span> <span class="o">self</span>.done <span class="k">else</span> <span class="s">"○"</span>
+        <span class="k">return</span> <span class="s">f"[{status}] {self.name} ({self.priority})"</span>
+
+<span class="c"># Usage</span>
+t = Task(<span class="s">"Fix bug"</span>, <span class="s">"high"</span>)
+<span class="f">print</span>(t)        <span class="c"># [○] Fix bug (high)</span>
+t.complete()
+<span class="f">print</span>(t)        <span class="c"># [✓] Fix bug (high)</span></pre></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch" onclick="tog(this)"><div class="ico pr">🛠️</div><div><div class="cl">Project Update</div><div class="ct">Todo CLI — Mark Complete Function</div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="cb"><div class="ct2"><span class="lg">python</span><button class="cp" onclick="doCopy(this)">copy</button></div>
+<pre><span class="k">def</span> <span class="f">complete_task</span>(index):
+    <span class="k">try</span>:
+        todos[index - <span class="n">1</span>][<span class="s">"status"</span>] = <span class="s">"complete"</span>
+        <span class="f">print</span>(<span class="s">f"✓ Completed: {todos[index-1]['task']}"</span>)
+    <span class="k">except</span> IndexError:
+        <span class="f">print</span>(<span class="s">"❌ Invalid task number!"</span>)</pre></div>
+      </div>
+    </div>
+
+    <div class="card lc">
+      <div class="ch" onclick="tog(this)"><div class="ico le">🟨</div><div><div class="cl lc">LeetCode</div><div class="ct">#1 — Two Sum <span class="easy">Easy — MUST KNOW</span></div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="hl"><strong>Problem:</strong> Find indices of two numbers that add to target.<br><strong>Input:</strong> nums=[2,7,11,15], target=9 → <strong>[0,1]</strong><br><strong>Link:</strong> <a href="https://leetcode.com/problems/two-sum/" target="_blank">leetcode.com/problems/two-sum</a></div>
+        <div class="hl"><strong>This is the most asked interview question.</strong> Master the hash map pattern today.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day 12 -->
+  <div class="panel" id="p12">
+    <div class="dh"><div class="dn">12</div><div><div class="dt">OOP + Error Handling</div><div class="ds">Friday — try/except/finally + Group Anagrams</div></div></div>
+
+    <div class="card">
+      <div class="ch" onclick="tog(this)"><div class="ico d">📊</div><div><div class="cl">DSA Concept</div><div class="ct">Group Anagrams — Hash Map of Sorted Keys</div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="cb"><div class="ct2"><span class="lg">python</span><button class="cp" onclick="doCopy(this)">copy</button></div>
+<pre><span class="k">def</span> <span class="f">group_anagrams</span>(words):
+    groups = {}
+    
+    <span class="k">for</span> word <span class="o">in</span> words:
+        key = <span class="s">''</span>.join(<span class="f">sorted</span>(word))
+        <span class="k">if</span> key <span class="o">not</span> <span class="o">in</span> groups:
+            groups[key] = []
+        groups[key].append(word)
+    
+    <span class="k">return</span> <span class="f">list</span>(groups.values())
+
+words = [<span class="s">"eat"</span>, <span class="s">"tea"</span>, <span class="s">"tan"</span>, <span class="s">"ate"</span>, <span class="s">"nat"</span>, <span class="s">"bat"</span>]
+<span class="f">print</span>(group_anagrams(words))
+<span class="c"># [['eat', 'tea', 'ate'], ['tan', 'nat'], ['bat']]</span></pre></div>
+        <div class="hl"><strong>Pattern:</strong> sorted(word) creates a canonical form. "eat" → "aet", "tea" → "aet". Same key = same group.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch" onclick="tog(this)"><div class="ico py">🐍</div><div><div class="cl">Python Learning</div><div class="ct">try/except/finally — All Three Clauses</div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="cb"><div class="ct2"><span class="lg">python</span><button class="cp" onclick="doCopy(this)">copy</button></div>
+<pre><span class="k">def</span> <span class="f">divide_safe</span>(a, b):
+    <span class="k">try</span>:
+        result = a / b
+        <span class="f">print</span>(<span class="s">f"Result: {result}"</span>)
+        <span class="k">return</span> result
+    <span class="k">except</span> ZeroDivisionError:
+        <span class="f">print</span>(<span class="s">"Cannot divide by zero!"</span>)
+        <span class="k">return</span> <span class="k">None</span>
+    <span class="k">except</span> TypeError:
+        <span class="f">print</span>(<span class="s">"Invalid types!"</span>)
+        <span class="k">return</span> <span class="k">None</span>
+    <span class="k">finally</span>:
+        <span class="f">print</span>(<span class="s">"Operation complete"</span>)  <span class="c"># Always runs</span>
+
+divide_safe(<span class="n">10</span>, <span class="n">2</span>)   <span class="c"># Result: 5.0, Operation complete</span>
+divide_safe(<span class="n">10</span>, <span class="n">0</span>)   <span class="c"># Cannot divide by zero!, Operation complete</span></pre></div>
+        <div class="hl"><strong>finally:</strong> Runs no matter what — even if return/break/continue in try/except. Use for cleanup (close files, DB connections).</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch" onclick="tog(this)"><div class="ico pr">🛠️</div><div><div class="cl">Project Update</div><div class="ct">Todo CLI — Add Priority System</div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="cb"><div class="ct2"><span class="lg">python</span><button class="cp" onclick="doCopy(this)">copy</button></div>
+<pre><span class="k">def</span> <span class="f">add_task</span>(task, priority=<span class="s">"medium"</span>):
+    todos.append({
+        <span class="s">"task"</span>: task.strip(),
+        <span class="s">"status"</span>: <span class="s">"incomplete"</span>,
+        <span class="s">"priority"</span>: priority
+    })
+    <span class="f">print</span>(<span class="s">f"✓ Added [{priority}]: {task}"</span>)
+
+<span class="k">def</span> <span class="f">view_tasks</span>():
+    <span class="k">if</span> <span class="o">not</span> todos:
+        <span class="f">print</span>(<span class="s">"No tasks!"</span>)
+        <span class="k">return</span>
+    
+    <span class="f">print</span>(<span class="s">"\n=== YOUR TASKS ==="</span>)
+    <span class="k">for</span> i, t <span class="o">in</span> <span class="f">enumerate</span>(todos, <span class="n">1</span>):
+        status = <span class="s">"✓"</span> <span class="k">if</span> t[<span class="s">"status"</span>] == <span class="s">"complete"</span> <span class="k">else</span> <span class="s">"○"</span>
+        <span class="f">print</span>(<span class="s">f"{i:2}. [{status}] {t['task']} — {t['priority']}"</span>)
+
+<span class="c"># In menu</span>
+<span class="k">if</span> choice == <span class="s">"1"</span>:
+    task = <span class="f">input</span>(<span class="s">"Task: "</span>)
+    priority = <span class="f">input</span>(<span class="s">"Priority (high/medium/low): "</span>) <span class="o">or</span> <span class="s">"medium"</span>
+    add_task(task, priority)</pre></div>
+      </div>
+    </div>
+
+    <div class="card lc">
+      <div class="ch" onclick="tog(this)"><div class="ico le">🟨</div><div><div class="cl lc">LeetCode</div><div class="ct">#49 — Group Anagrams <span class="medium">Medium 🔥</span></div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="hl"><strong>Problem:</strong> Group anagrams together from list of strings.<br><strong>Input:</strong> ["eat","tea","tan","ate","nat","bat"]<br><strong>Output:</strong> [["bat"],["nat","tan"],["ate","eat","tea"]]<br><strong>Link:</strong> <a href="https://leetcode.com/problems/group-anagrams/" target="_blank">leetcode.com/problems/group-anagrams</a></div>
+        <div class="hl"><strong>First Medium problem!</strong> You have all the tools from Week 2.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day 13 -->
+  <div class="panel" id="p13">
+    <div class="dh"><div class="dn">13</div><div><div class="dt">Project Focus + File I/O</div><div class="ds">Saturday — Save/load data, filter tasks</div></div></div>
+
+    <div class="card">
+      <div class="ch" onclick="tog(this)"><div class="ico py">🐍</div><div><div class="cl">Python Learning</div><div class="ct">File I/O — Read, Write, with Statement</div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="sec"><div class="st">Writing Files</div>
+        <div class="cb"><div class="ct2"><span class="lg">python</span><button class="cp" onclick="doCopy(this)">copy</button></div>
+<pre><span class="c"># Basic write</span>
+f = <span class="f">open</span>(<span class="s">"tasks.txt"</span>, <span class="s">"w"</span>)
+f.write(<span class="s">"Task 1\nTask 2\n"</span>)
+f.close()
+
+<span class="c"># Better — with statement (auto-closes)</span>
+<span class="k">with</span> <span class="f">open</span>(<span class="s">"tasks.txt"</span>, <span class="s">"w"</span>) <span class="k">as</span> f:
+    f.write(<span class="s">"Task 1\n"</span>)
+    f.write(<span class="s">"Task 2\n"</span>)</pre></div>
+        </div>
+        <div class="sec"><div class="st">Reading Files</div>
+        <div class="cb"><div class="ct2"><span class="lg">python</span><button class="cp" onclick="doCopy(this)">copy</button></div>
+<pre><span class="c"># Read all at once</span>
+<span class="k">with</span> <span class="f">open</span>(<span class="s">"tasks.txt"</span>, <span class="s">"r"</span>) <span class="k">as</span> f:
+    content = f.read()
+    <span class="f">print</span>(content)
+
+<span class="c"># Read line by line</span>
+<span class="k">with</span> <span class="f">open</span>(<span class="s">"tasks.txt"</span>, <span class="s">"r"</span>) <span class="k">as</span> f:
+    <span class="k">for</span> line <span class="o">in</span> f:
+        <span class="f">print</span>(line.strip())</pre></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch" onclick="tog(this)"><div class="ico pr">🛠️</div><div><div class="cl">Project Update</div><div class="ct">Todo CLI — Filter by Status</div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="cb"><div class="ct2"><span class="lg">python</span><button class="cp" onclick="doCopy(this)">copy</button></div>
+<pre><span class="k">def</span> <span class="f">view_by_status</span>(status):
+    filtered = [t <span class="k">for</span> t <span class="o">in</span> todos <span class="k">if</span> t[<span class="s">"status"</span>] == status]
+    
+    <span class="k">if</span> <span class="o">not</span> filtered:
+        <span class="f">print</span>(<span class="s">f"No {status} tasks!"</span>)
+        <span class="k">return</span>
+    
+    <span class="f">print</span>(<span class="s">f"\n=== {status.upper()} TASKS ==="</span>)
+    <span class="k">for</span> i, t <span class="o">in</span> <span class="f">enumerate</span>(filtered, <span class="n">1</span>):
+        <span class="f">print</span>(<span class="s">f"{i}. {t['task']} — {t['priority']}"</span>)
+
+<span class="c"># In menu</span>
+<span class="k">elif</span> choice == <span class="s">"5"</span>:
+    <span class="f">print</span>(<span class="s">"1. Complete  2. Incomplete"</span>)
+    s = <span class="f">input</span>(<span class="s">"→ "</span>)
+    <span class="k">if</span> s == <span class="s">"1"</span>:
+        view_by_status(<span class="s">"complete"</span>)
+    <span class="k">elif</span> s == <span class="s">"2"</span>:
+        view_by_status(<span class="s">"incomplete"</span>)</pre></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch" onclick="tog(this)"><div class="ico d">📊</div><div><div class="cl">Optional Study</div><div class="ct">Longest Substring Without Repeating Chars</div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="sx">Classic sliding window problem. Uses hash map + two pointers.</div>
+        <div class="cb"><div class="ct2"><span class="lg">python</span><button class="cp" onclick="doCopy(this)">copy</button></div>
+<pre><span class="k">def</span> <span class="f">lengthOfLongestSubstring</span>(s):
+    seen = {}
+    left = <span class="n">0</span>
+    max_len = <span class="n">0</span>
+    
+    <span class="k">for</span> right, char <span class="o">in</span> <span class="f">enumerate</span>(s):
+        <span class="k">if</span> char <span class="o">in</span> seen <span class="o">and</span> seen[char] &gt;= left:
+            left = seen[char] + <span class="n">1</span>
+        
+        seen[char] = right
+        max_len = <span class="f">max</span>(max_len, right - left + <span class="n">1</span>)
+    
+    <span class="k">return</span> max_len
+
+<span class="f">print</span>(lengthOfLongestSubstring(<span class="s">"abcabcbb"</span>))  <span class="c"># 3 ("abc")</span></pre></div>
+        <div class="hl">This pattern appears in Week 3. Just understand the logic today — you'll practice it later.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day 14 -->
+  <div class="panel" id="p14">
+    <div class="dh"><div class="dn">14</div><div><div class="dt">File Persistence + Week Review</div><div class="ds">Sunday — Complete Todo CLI + Review patterns</div></div></div>
+
+    <div class="card">
+      <div class="ch" onclick="tog(this)"><div class="ico pr">🛠️</div><div><div class="cl">Final Project</div><div class="ct">Todo CLI — Complete with Save/Load</div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="cb"><div class="ct2"><span class="lg">python — todo_week2.py</span><button class="cp" onclick="doCopy(this)">copy</button></div>
+<pre><span class="k">import</span> json
+
+todos = []
+FILE = <span class="s">"todos.json"</span>
+
+<span class="k">def</span> <span class="f">load_tasks</span>():
+    <span class="k">global</span> todos
+    <span class="k">try</span>:
+        <span class="k">with</span> <span class="f">open</span>(FILE, <span class="s">"r"</span>) <span class="k">as</span> f:
+            todos = json.load(f)
+        <span class="f">print</span>(<span class="s">f"✓ Loaded {len(todos)} tasks"</span>)
+    <span class="k">except</span> FileNotFoundError:
+        <span class="f">print</span>(<span class="s">"No saved tasks"</span>)
+
+<span class="k">def</span> <span class="f">save_tasks</span>():
+    <span class="k">with</span> <span class="f">open</span>(FILE, <span class="s">"w"</span>) <span class="k">as</span> f:
+        json.dump(todos, f)
+    <span class="f">print</span>(<span class="s">"✓ Saved!"</span>)
+
+<span class="k">def</span> <span class="f">add_task</span>(task, priority=<span class="s">"medium"</span>):
+    todos.append({
+        <span class="s">"task"</span>: task.strip(),
+        <span class="s">"status"</span>: <span class="s">"incomplete"</span>,
+        <span class="s">"priority"</span>: priority
+    })
+    save_tasks()
+
+<span class="k">def</span> <span class="f">view_tasks</span>():
+    <span class="k">if</span> <span class="o">not</span> todos:
+        <span class="f">print</span>(<span class="s">"No tasks!"</span>)
+        <span class="k">return</span>
+    
+    <span class="f">print</span>(<span class="s">"\n=== YOUR TASKS ==="</span>)
+    <span class="k">for</span> i, t <span class="o">in</span> <span class="f">enumerate</span>(todos, <span class="n">1</span>):
+        status = <span class="s">"✓"</span> <span class="k">if</span> t[<span class="s">"status"</span>] == <span class="s">"complete"</span> <span class="k">else</span> <span class="s">"○"</span>
+        <span class="f">print</span>(<span class="s">f"{i:2}. [{status}] {t['task']} — {t['priority']}"</span>)
+
+<span class="k">def</span> <span class="f">complete_task</span>(index):
+    <span class="k">try</span>:
+        todos[index-<span class="n">1</span>][<span class="s">"status"</span>] = <span class="s">"complete"</span>
+        save_tasks()
+        <span class="f">print</span>(<span class="s">"✓ Done!"</span>)
+    <span class="k">except</span> IndexError:
+        <span class="f">print</span>(<span class="s">"❌ Invalid number"</span>)
+
+<span class="k">def</span> <span class="f">delete_task</span>(index):
+    <span class="k">try</span>:
+        removed = todos.pop(index-<span class="n">1</span>)
+        save_tasks()
+        <span class="f">print</span>(<span class="s">f"✓ Deleted: {removed['task']}"</span>)
+    <span class="k">except</span> IndexError:
+        <span class="f">print</span>(<span class="s">"❌ Invalid number"</span>)
+
+<span class="c"># Main</span>
+load_tasks()
+
+<span class="k">while</span> <span class="k">True</span>:
+    <span class="f">print</span>(<span class="s">"\n1.Add  2.View  3.Done  4.Delete  5.Exit"</span>)
+    c = <span class="f">input</span>(<span class="s">"→ "</span>)
+    
+    <span class="k">if</span> c == <span class="s">"1"</span>:
+        task = <span class="f">input</span>(<span class="s">"Task: "</span>)
+        p = <span class="f">input</span>(<span class="s">"Priority (h/m/l): "</span>) <span class="o">or</span> <span class="s">"m"</span>
+        add_task(task, p)
+    <span class="k">elif</span> c == <span class="s">"2"</span>:
+        view_tasks()
+    <span class="k">elif</span> c == <span class="s">"3"</span>:
+        view_tasks()
+        complete_task(<span class="f">int</span>(<span class="f">input</span>(<span class="s">"Task #: "</span>)))
+    <span class="k">elif</span> c == <span class="s">"4"</span>:
+        view_tasks()
+        delete_task(<span class="f">int</span>(<span class="f">input</span>(<span class="s">"Task #: "</span>)))
+    <span class="k">elif</span> c == <span class="s">"5"</span>:
+        <span class="f">print</span>(<span class="s">"Bye! 👋"</span>)
+        <span class="k">break</span></pre></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch" onclick="tog(this)"><div class="ico d">📊</div><div><div class="cl">Week 2 Review</div><div class="ct">Pattern Checklist — Can You Solve These?</div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="qt">// Week 2 Mastery Check</div>
+        <ul class="chk">
+          <li>Reverse string using two pointers</li>
+          <li>Check palindrome (with/without spaces)</li>
+          <li>Check anagrams using frequency map</li>
+          <li>Find duplicates using set (O(n))</li>
+          <li>Two Sum using hash map (O(n))</li>
+          <li>Group anagrams using sorted keys</li>
+          <li>Create/use dictionaries with get()</li>
+          <li>Set operations (union, intersection)</li>
+          <li>Classes with __init__, methods</li>
+          <li>try/except/finally error handling</li>
+          <li>File I/O with 'with' statement</li>
+        </ul>
+        <div class="hl" style="margin-top:16px"><strong>If you can do all these without looking → Week 2 DONE.</strong> If not, review the specific cards above.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch" onclick="tog(this)"><div class="ico le">🔥</div><div><div class="cl">Week 2 Boss Check</div><div class="ct">Final Q&A — Test Your Understanding</div></div><div class="arr">▾</div></div>
+      <div class="bd">
+        <div class="qi" onclick="flip(this)"><div class="qq">Q: Why is Two Sum O(n) and not O(n²)?</div><div class="qh">tap to reveal</div><div class="qa">A: Brute force = nested loops = O(n²). Hash map = one loop × O(1) lookup = O(n). Trade space for time.</div></div>
+        <div class="qi" onclick="flip(this)"><div class="qq">Q: When to use set vs dict vs list?</div><div class="qh">tap to reveal</div><div class="qa">A: Set = unique items, O(1) lookup, no order. Dict = key-value pairs, O(1) lookup by key. List = order matters, duplicates OK, O(n) lookup.</div></div>
+        <div class="qi" onclick="flip(this)"><div class="qq">Q: Why use 'with' for files?</div><div class="qh">tap to reveal</div><div class="qa">A: Automatic cleanup. Even if error occurs, file closes. Without 'with', must manually f.close() — easy to forget.</div></div>
+        <div class="qi" onclick="flip(this)"><div class="qq">Q: How does Group Anagrams work?</div><div class="qh">tap to reveal</div><div class="qa">A: sorted(word) creates canonical key. "eat"→"aet", "tea"→"aet". Use dict with sorted string as key, list of words as value. O(n × k log k) where k=word length.</div></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- wrap -->
+<footer>week 2 — strings + hashing + OOP + projects &nbsp;·&nbsp; 5 LeetCode + complete Todo CLI</footer>
+
+<script>
+function show(n){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('p'+n).classList.add('on');
+  document.querySelectorAll('.tab')[n-8].classList.add('on');
+  let dayNum = n - 7;
+  document.getElementById('pf').style.width=Math.round(dayNum/7*100)+'%';
+  document.getElementById('pp').textContent='Day '+n+' / 14';
+  window.scrollTo(0,0);
+}
+function tog(h){
+  const b=h.nextElementSibling;
+  const a=h.querySelector('.arr');
+  const isHidden=b.style.display==='none' || b.style.display==='';
+  b.style.display=isHidden?'block':'none';
+  a.style.transform=isHidden?'rotate(180deg)':'';
+}
+function flip(el){
+  const a=el.querySelector('.qa');
+  const h=el.querySelector('.qh');
+  a.classList.toggle('on');
+  if(h) h.style.display=a.classList.contains('on')?'none':'block';
+}
+function doCopy(btn){
+  const pre=btn.closest('.cb').querySelector('pre');
+  const t=pre.innerText;
+  navigator.clipboard.writeText(t).then(()=>{
+    btn.textContent='copied!';
+    setTimeout(()=>btn.textContent='copy',2000);
+  });
+}
+</script>
+</body>
+</html>
